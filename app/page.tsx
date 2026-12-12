@@ -27,10 +27,15 @@ export default function Dashboard() {
     const map = new Map(items.map((i) => [i.code, i.data]));
     const tags = heldExposure(holdings, map);
     const sc = (i: ItemRow) => scoreItem(i.data, s.goal, holdings, tags, i.role);
-    const cautions = items.filter((i) => i.data.assessment?.caution?.flag).map(sc).sort((a, b) => a.total - b.total);
+    const inTop = new Set((ranked?.top10 || []).map((x) => x.code));
+    const cautions = items
+      .filter((i) => i.data.assessment && (i.role === "caution" || (i.data.assessment.caution?.flag && !inTop.has(i.code))))
+      .map(sc)
+      .sort((a, b) => a.total - b.total)
+      .slice(0, 6);
     const dips = items.filter((i) => i.data.assessment?.dip?.qualifies && !i.data.assessment?.caution?.flag).map(sc);
     return { cautions, dips };
-  }, [items, s, holdings]);
+  }, [items, s, holdings, ranked]);
 
   const top10 = useMemo(() => {
     if (!ranked) return [];

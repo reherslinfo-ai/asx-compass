@@ -131,7 +131,7 @@ For each code, return:
   - director: on-market director buying in the last 90 days raises it, heavy selling lowers it, none = 50.
 - why: 3 to 5 data points that most explain its overall standing, each with source_label and a URL taken from the facts.
 - risks: 2 to 4 main risks in plain words.
-- caution: flag true when experts lean Cautious/Negative, valuation is stretched, results are weak, or it is driven by hype. Give the reasons with URLs from the facts.
+- caution: flag true only when the evidence is clearly negative: most expert views are Cautious or Negative, OR results are weak or deteriorating, OR the price is driven by hype rather than earnings. A high valuation on its own is NOT enough (reflect it in the valuation subscore instead). Broad-market ETFs are almost never flagged. Expect roughly 1 in 5 options to be flagged. Give the reasons with URLs from the facts.
 - dip: qualifies true only if quality is sound AND price is at least 20% below the 52-week high (or well below its usual valuation). Give below_high_pct, why_fell, recovery_needs, main_risk.
 - scenarios: long-run annual return assumptions in % for low, base and high (base = long-run historical return, reduced if valuation is high; be realistic for the asset type), plus 12-month short_low, short_base, short_high in %. Add a short note on the assumption.
 - speculative: true for tier "small" or unprofitable companies.

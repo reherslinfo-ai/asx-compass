@@ -27,7 +27,8 @@ export function OptionRow({ s, rank, goalShort }: { s: Scored; rank?: number; go
             <span>{aud(f.price?.value)}</span>
           </div>
         </div>
-        <div className="hidden flex-col items-end gap-1 sm:flex">
+        <div className="flex flex-col items-end gap-1">
+          {s.data.assessment?.caution?.flag && <Badge tone="warn">Caution</Badge>}
           {!s.isNew && <Badge tone="accent">Top-up</Badge>}
           {f.in_pocket && <Badge tone="good">Pocket</Badge>}
         </div>

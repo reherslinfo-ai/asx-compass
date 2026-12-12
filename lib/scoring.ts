@@ -109,7 +109,6 @@ export function rank(
   const heldTags = heldExposure(holdings, map);
   const all = items
     .filter((i) => i.data.assessment && i.role !== "caution" && i.role !== "history")
-    .filter((i) => !i.data.assessment?.caution?.flag)
     .filter((i) => inUniverse(i.data, settings.risk))
     .map((i) => scoreItem(i.data, settings.goal, holdings, heldTags, i.role))
     .sort((a, b) => b.total - a.total);

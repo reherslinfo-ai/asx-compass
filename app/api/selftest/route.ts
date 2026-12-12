@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { runStep, startRun } from "@/lib/pipeline";
+import { runGuidance } from "@/lib/guidance";
 
 // Temporary end-to-end test hook. Inert unless SELFTEST_EMAIL/SELFTEST_PASSWORD are set.
 export const maxDuration = 300;
@@ -18,6 +19,13 @@ export async function GET(req: Request) {
   try {
     const action = u.searchParams.get("action");
     if (action === "start") return Response.json(await startRun(sb, auth.user.id, true));
+    if (action === "guidance") {
+      const g = await runGuidance(sb, auth.user.id, {
+        amount: Number(u.searchParams.get("amount") || 750),
+        holdings: [{ code: "CBA", value: 1200 }, { code: "VGS", value: 1200 }, { code: "VAS", value: 1200 }],
+      });
+      return Response.json(g);
+    }
     const runId = u.searchParams.get("run")!;
     if (action === "step") {
       const step = u.searchParams.get("step")!;
