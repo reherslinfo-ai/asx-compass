@@ -99,7 +99,7 @@ export async function runStep(sb: SupabaseClient, runId: string, step: string) {
 type Run = any;
 
 async function doPulse(sb: SupabaseClient, run: Run) {
-  const { text, usage } = await runAgent({ model: MODELS.judge, system: BASE_SYSTEM, prompt: pulsePrompt(today()), webSearch: 10, maxTokens: 12000 });
+  const { text, usage } = await runAgent({ model: MODELS.judge, system: BASE_SYSTEM, prompt: pulsePrompt(today()), webSearch: 7, maxTokens: 12000 });
   const pulse = extractJson<Pulse>(text);
   await sb.from("research_runs").update({ pulse }).eq("id", run.id);
   await saveUsage(sb, run.id, "pulse", usage);
@@ -114,7 +114,7 @@ async function doScreen(sb: SupabaseClient, run: Run) {
     model: MODELS.judge,
     system: BASE_SYSTEM,
     prompt: screenPrompt(today(), { holdings: holdings.map((h) => h.code), watchlist, history }),
-    webSearch: 10,
+    webSearch: 8,
     maxTokens: 10000,
   });
   const screen = extractJson<Screen>(text);
