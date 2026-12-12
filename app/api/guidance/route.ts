@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/supabase/server";
-import { MODELS, estimateCost, extractJson, runAgent } from "@/lib/anthropic";
+import { MODELS, estimateCost, runJson } from "@/lib/anthropic";
 import { JUDGE_SYSTEM, guidancePrompt } from "@/lib/prompts";
 import { buildPlan, rank } from "@/lib/scoring";
 import { DEFAULT_SETTINGS, type Holding, type ItemData, type UserSettings } from "@/lib/types";
@@ -69,13 +69,12 @@ export async function POST(req: Request) {
       illustrative_plan: plan,
     };
 
-    const { text, usage } = await runAgent({
+    const { data: ai, usage, repairUsage } = await runJson<Record<string, unknown>>({
       model: MODELS.judge,
       system: JUDGE_SYSTEM,
       prompt: guidancePrompt(new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Sydney" }), JSON.stringify(context)),
-      maxTokens: 4000,
+      maxTokens: 6000,
     });
-    const ai = extractJson<Record<string, unknown>>(text);
     const result = {
       ai,
       plan,
@@ -83,7 +82,7 @@ export async function POST(req: Request) {
       techTop5: ranked.techTop5.map((s) => ({ code: s.code, total: s.total })),
       us_tech_share_pct: context.us_tech_share_pct,
     };
-    const usageOut = { ...usage, cost_usd: Number(estimateCost(usage).toFixed(4)) };
+    const usageOut = { ...usage, cost_usd: Number((estimateCost(usage) + (repairUsage ? estimateCost(repairUsage) : 0)).toFixed(4)) };
     const { data: saved, error } = await supabase
       .from("guidance_runs")
       .insert({ user_id: user.id, research_run_id: run.id, inputs: { amount, settings, holdings }, result, usage: usageOut })

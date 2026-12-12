@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { MODELS, extractJson, runAgent, estimateCost, type Usage } from "./anthropic";
+import { MODELS, runJson, estimateCost, type Usage } from "./anthropic";
 import { BASE_SYSTEM, JUDGE_SYSTEM, gatherPrompt, pulsePrompt, scorePrompt, screenPrompt, synthesisPrompt } from "./prompts";
 import { rank } from "./scoring";
 import { DEFAULT_SETTINGS, type Assessment, type Facts, type Holding, type ItemData, type Pulse, type Screen, type ScreenCandidate, type StepState, type Synthesis } from "./types";
@@ -18,8 +18,9 @@ async function setStep(sb: SupabaseClient, runId: string, step: string, state: P
   if (error) throw new Error(error.message);
 }
 
-async function saveUsage(sb: SupabaseClient, runId: string, step: string, u: Usage) {
-  await sb.rpc("set_usage", { p_run: runId, p_step: step, p_usage: { ...u, cost_usd: Number(estimateCost(u).toFixed(4)) } });
+async function saveUsage(sb: SupabaseClient, runId: string, step: string, u: Usage, extra?: Usage) {
+  const cost = estimateCost(u) + (extra ? estimateCost(extra) : 0);
+  await sb.rpc("set_usage", { p_run: runId, p_step: step, p_usage: { ...u, cost_usd: Number(cost.toFixed(4)), repaired: !!extra } });
 }
 
 export async function startRun(sb: SupabaseClient, userId: string, force: boolean) {
@@ -99,10 +100,9 @@ export async function runStep(sb: SupabaseClient, runId: string, step: string) {
 type Run = any;
 
 async function doPulse(sb: SupabaseClient, run: Run) {
-  const { text, usage } = await runAgent({ model: MODELS.judge, system: BASE_SYSTEM, prompt: pulsePrompt(today()), webSearch: 7, maxTokens: 12000 });
-  const pulse = extractJson<Pulse>(text);
+  const { data: pulse, usage, repairUsage } = await runJson<Pulse>({ model: MODELS.judge, system: BASE_SYSTEM, prompt: pulsePrompt(today()), webSearch: 7, maxTokens: 16000 });
   await sb.from("research_runs").update({ pulse }).eq("id", run.id);
-  await saveUsage(sb, run.id, "pulse", usage);
+  await saveUsage(sb, run.id, "pulse", usage, repairUsage);
 }
 
 async function doScreen(sb: SupabaseClient, run: Run) {
@@ -110,14 +110,13 @@ async function doScreen(sb: SupabaseClient, run: Run) {
   const holdings: Holding[] = ctx.holdings || [];
   const watchlist: string[] = ctx.watchlist || [];
   const history: string[] = ctx.history || [];
-  const { text, usage } = await runAgent({
+  const { data: screen, usage, repairUsage } = await runJson<Screen>({
     model: MODELS.judge,
     system: BASE_SYSTEM,
     prompt: screenPrompt(today(), { holdings: holdings.map((h) => h.code), watchlist, history }),
     webSearch: 8,
-    maxTokens: 10000,
+    maxTokens: 16000,
   });
-  const screen = extractJson<Screen>(text);
   const byCode = new Map<string, ScreenCandidate>();
   const norm = (c: string) => c.toUpperCase().replace(/\.AX$/, "").trim();
   for (const c of screen.candidates || []) byCode.set(norm(c.code), { ...c, code: norm(c.code) });
@@ -164,7 +163,7 @@ async function doScreen(sb: SupabaseClient, run: Run) {
   for (const [k, v] of Object.entries(steps)) await setStep(sb, run.id, k, v);
 
   await sb.from("research_runs").update({ screen }).eq("id", run.id);
-  await saveUsage(sb, run.id, "screen", usage);
+  await saveUsage(sb, run.id, "screen", usage, repairUsage);
 }
 
 async function loadItems(sb: SupabaseClient, runId: string, codes?: string[]) {
@@ -183,17 +182,20 @@ async function doGather(sb: SupabaseClient, run: Run, step: string, codes: strin
     items.map(async (row) => {
       const priceOnly = row.role === "history";
       try {
-        const { text, usage } = await runAgent({
+        const { data: parsed, usage, repairUsage } = await runJson<Facts | Facts[]>({
           model: MODELS.gather,
           system: BASE_SYSTEM,
           prompt: gatherPrompt(today(), { code: row.code, role: row.role, name: row.name || undefined }),
           webSearch: priceOnly ? 1 : 4,
           webFetch: priceOnly ? 1 : 4,
-          maxTokens: priceOnly ? 1500 : 8000,
+          maxTokens: priceOnly ? 2000 : 10000,
         });
-        (["input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens", "web_search_requests", "web_fetch_requests"] as const).forEach((k) => (total[k] += usage[k]));
+        for (const u of [usage, repairUsage]) {
+          if (!u) continue;
+          (["input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens", "web_search_requests", "web_fetch_requests"] as const).forEach((k) => (total[k] += u[k]));
+        }
         total.ms = Math.max(total.ms, usage.ms);
-        let f = extractJson<Facts | Facts[]>(text);
+        let f = parsed;
         if (Array.isArray(f)) f = f[0];
         const merged: Facts = { ...row.data.facts, ...f, code: row.code };
         const data: ItemData = { ...row.data, facts: merged };
@@ -217,20 +219,19 @@ async function doScore(sb: SupabaseClient, run: Run, step: string, codes: string
     delete f.news;
     return { role: i.role, ...f };
   });
-  const { text, usage } = await runAgent({
+  const { data: assessments, usage, repairUsage } = await runJson<Assessment[]>({
     model: MODELS.judge,
     system: JUDGE_SYSTEM,
     prompt: scorePrompt(today(), JSON.stringify(facts)),
-    maxTokens: 20000,
+    maxTokens: 24000,
   });
-  const assessments = extractJson<Assessment[]>(text);
   for (const a of assessments) {
     const code = (a.code || "").toUpperCase().replace(/\.AX$/, "");
     const row = items.find((i) => i.code === code);
     if (!row) continue;
     await sb.from("research_items").update({ data: { ...row.data, assessment: { ...a, code } } }).eq("id", row.id);
   }
-  await saveUsage(sb, run.id, step, usage);
+  await saveUsage(sb, run.id, step, usage, repairUsage);
 }
 
 async function doSynthesis(sb: SupabaseClient, run: Run) {
@@ -251,14 +252,13 @@ async function doSynthesis(sb: SupabaseClient, run: Run) {
     in_top10: default_top10.some((t) => t.code === s.code),
   }));
   const cautions = items.filter((i) => i.data.assessment?.caution?.flag).map((i) => ({ code: i.code, why: i.data.assessment?.caution?.summary }));
-  const { text, usage } = await runAgent({
+  const { data: syn, usage, repairUsage } = await runJson<Omit<Synthesis, "default_top10">>({
     model: MODELS.judge,
     system: JUDGE_SYSTEM,
     prompt: synthesisPrompt(today(), JSON.stringify({ ranked: summary, cautions }), ctx.history || []),
-    maxTokens: 6000,
+    maxTokens: 8000,
   });
-  const syn = extractJson<Omit<Synthesis, "default_top10">>(text);
   const synthesis: Synthesis = { ...syn, default_top10 };
   await sb.from("research_runs").update({ synthesis, status: "complete", completed_at: new Date().toISOString() }).eq("id", run.id);
-  await saveUsage(sb, run.id, "synthesis", usage);
+  await saveUsage(sb, run.id, "synthesis", usage, repairUsage);
 }
