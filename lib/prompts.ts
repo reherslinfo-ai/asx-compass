@@ -173,7 +173,8 @@ ${contextJson}
 
 Return JSON:
 {
-  "summary": "3 to 4 plain sentences: what the data suggests for this amount and these settings",
+  "summary": "3 to 4 plain sentences: what the data suggests for this amount and these settings. For a one-off lump sum, name the funds or shares the data points to and why, since there will be no later top-ups to rebalance with",
+  "one_off_picks": [only if investment_type is a one-off lump sum, else empty array. One entry per line of illustrative_plan, same order: {"code": "...", "headline": "one plain sentence: what the data points to for this fund or share", "reasons": ["2 to 4 short reasons, each with a figure or sourced view from the data"], "risks": ["1 to 2 short risks"], "url": "source link from the data"}],
   "plan_explanation": "explain the illustrative split in the plan (why these options, how costs and the $500 first-buy minimum shaped it) in 3 to 5 sentences",
   "holdings_check": [{"code": "...", "status": "On track|Watch|Concern", "detail": "1 to 2 sentences with data", "url": "..."}],
   "mix_comment": "1 to 2 sentences on their core/satellite and sector mix before and after",

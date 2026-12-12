@@ -17,6 +17,7 @@ interface GuidanceRow {
     ai: {
       summary?: string;
       plan_explanation?: string;
+      one_off_picks?: { code: string; headline?: string; reasons?: string[]; risks?: string[]; url?: string }[];
       holdings_check?: { code: string; status: string; detail: string; url?: string }[];
       mix_comment?: string;
       considerations?: string[];
@@ -149,6 +150,40 @@ export default function GuidancePage() {
           {ai?.summary && <p className="mt-2 text-base">{ai.summary}</p>}
           {ai?.short_term_warning && <p className="mt-3 rounded-xl bg-warn/10 p-3 text-sm text-warn">{ai.short_term_warning}</p>}
 
+          {!!ai?.one_off_picks?.length && (
+            <Section title="Where the data points for your one-off" sub="Reasons from the research for each line in the split below. Your decision.">
+              <div className="space-y-2">
+                {ai.one_off_picks.map((p) => {
+                  const line = r.plan.lines.find((l) => l.code === p.code);
+                  return (
+                    <Card key={p.code}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold">
+                          {p.code} {line && <span className="text-sm font-normal text-muted">{line.name}</span>}
+                        </span>
+                        {line && <span className="font-semibold tabular-nums">{aud(line.amount, 0)}</span>}
+                      </div>
+                      {p.headline && <p className="mt-1 text-sm">{p.headline}</p>}
+                      {!!p.reasons?.length && (
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+                          {p.reasons.map((x, i) => (
+                            <li key={i}>{x}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {!!p.risks?.length && <p className="mt-2 text-sm text-muted">Risks: {p.risks.join(" ")}</p>}
+                      {p.url && (
+                        <p className="mt-1 text-sm">
+                          <Ext href={p.url}>source</Ext>
+                        </p>
+                      )}
+                    </Card>
+                  );
+                })}
+              </div>
+            </Section>
+          )}
+
           <Section title="Illustrative split" sub="Information to weigh, not a recommendation. Your decision.">
             <Card>
               {r.plan.lines.length ? (
@@ -187,7 +222,7 @@ export default function GuidancePage() {
               {r.us_tech_share_pct > 30 && <p className="mt-2 text-sm text-warn">US tech makes up about {r.us_tech_share_pct}% of what you hold.</p>}
               {ai?.plan_explanation && <p className="mt-3 text-sm">{ai.plan_explanation}</p>}
               <p className="mt-3 text-xs text-muted">
-                Rules used: first purchase of anything new is at least $500 (<Term k="minparcel">ASX minimum</Term>), each trade kept at about 1% brokerage or less where possible. If you invest {current.inputs.settings.frequency}, one option is to rotate through: {r.plan.rotation.join(", ")}.
+                Rules used: first purchase of anything new is at least $500 (<Term k="minparcel">ASX minimum</Term>), each trade kept at about 1% brokerage or less where possible. {current.inputs.settings.frequency === "once" ? "This is a one-off, so the whole amount is placed now." : `If you invest ${current.inputs.settings.frequency}, one option is to rotate through: ${r.plan.rotation.join(", ")}.`}
               </p>
             </Card>
           </Section>

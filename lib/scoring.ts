@@ -147,7 +147,7 @@ export interface PlanLine {
   core: boolean;
 }
 
-export function buildPlan(amount: number, ranked: Scored[], holdings: Holding[], coreTargetPct: number) {
+export function buildPlan(amount: number, ranked: Scored[], holdings: Holding[], coreTargetPct: number, oneOff = false) {
   const notes: string[] = [];
   const held = new Set(holdings.map((h) => h.code));
   const totalHeld = holdings.reduce((s, h) => s + (h.value || 0), 0);
@@ -163,7 +163,9 @@ export function buildPlan(amount: number, ranked: Scored[], holdings: Holding[],
   if (amount <= 0 || !ranked.length) return { lines, notes, corePctNow, corePctAfter: corePctNow, rotation: [] as string[] };
 
   // How many buys keep each trade at $500+ (brokerage <= 1%)
-  const maxBuys = Math.max(1, Math.min(3, Math.floor(amount / 500)));
+  const maxBuys = oneOff
+    ? Math.max(1, Math.min(4, Math.floor(amount / 1000)))
+    : Math.max(1, Math.min(3, Math.floor(amount / 500)));
   const ordered = [...ranked].sort((a, b) => {
     if (wantCore && isCore(a) !== isCore(b)) return isCore(a) ? -1 : 1;
     return b.total - a.total;
@@ -188,7 +190,7 @@ export function buildPlan(amount: number, ranked: Scored[], holdings: Holding[],
       sectors.add(sec);
     }
     // Split: first pick gets the larger share
-    const shares = picks.length === 1 ? [1] : picks.length === 2 ? [0.6, 0.4] : [0.45, 0.3, 0.25];
+    const shares = picks.length === 1 ? [1] : picks.length === 2 ? [0.6, 0.4] : picks.length === 3 ? [0.45, 0.3, 0.25] : [0.35, 0.25, 0.2, 0.2];
     let remaining = amount;
     picks.forEach((p, i) => {
       let amt = i === picks.length - 1 ? remaining : Math.round((amount * shares[i]) / 10) * 10;
@@ -200,7 +202,7 @@ export function buildPlan(amount: number, ranked: Scored[], holdings: Holding[],
     if (amount < 1500) notes.push("With this amount, splitting further would push brokerage above 1% per trade.");
   }
 
-  const rotation = ordered.slice(0, 4).map((s) => s.code);
+  const rotation = oneOff ? [] : ordered.slice(0, 4).map((s) => s.code);
   const coreAdded = lines.filter((l) => l.core).reduce((s, l) => s + l.amount, 0);
   const totalAfter = totalHeld + lines.reduce((s, l) => s + l.amount, 0);
   const corePctAfter = totalAfter > 0 ? ((coreHeld + coreAdded) / totalAfter) * 100 : 0;

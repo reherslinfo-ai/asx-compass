@@ -26,7 +26,7 @@ export async function runGuidance(supabase: SupabaseClient, userId: string, body
   const { data: rows } = await supabase.from("research_items").select("code, role, data").eq("run_id", run.id);
   const items = (rows || []) as { code: string; role: string; data: ItemData }[];
   const ranked = rank(items, settings, holdings);
-  const plan = buildPlan(amount, ranked.top10, holdings, settings.coreTargetPct);
+  const plan = buildPlan(amount, ranked.top10, holdings, settings.coreTargetPct, settings.frequency === "once");
 
   const byCode = new Map(items.map((i) => [i.code, i]));
   const totalHeld = holdings.reduce((s, h) => s + h.value, 0);
@@ -36,6 +36,7 @@ export async function runGuidance(supabase: SupabaseClient, userId: string, body
   }, 0);
 
   const context = {
+    investment_type: settings.frequency === "once" ? "one-off lump sum (no repeat contributions planned)" : settings.frequency,
     settings,
     amount,
     holdings: holdings.map((h) => {

@@ -44,7 +44,7 @@ export function SettingsFields({ value, onChange }: { value: UserSettings; onCha
         hint={value.risk === "low" ? "Broad-market ETFs and the 50 largest companies only." : value.risk === "medium" ? "ASX 300 companies and all ETFs." : "Adds smaller companies, labelled speculative."}
       />
       <Choice label="Tech and AI" value={value.techAI} onChange={(v) => set("techAI", v)} options={[["off", "Off"], ["include", "Include"], ["focus", "Focus"]]} hint="Focus adds a separate tech/AI top 5. The main top 10 always covers every sector." />
-      <Choice label="How often you invest" value={value.frequency} onChange={(v) => set("frequency", v)} options={[["monthly", "Monthly"], ["quarterly", "Quarterly"]]} />
+      <Choice label="How you invest" value={value.frequency} onChange={(v) => set("frequency", v)} options={[["once", "One-off"], ["monthly", "Monthly"], ["quarterly", "Quarterly"]]} hint={value.frequency === "once" ? "A single lump sum. You get a ranked set of what the data points to for this amount, with reasons for each." : undefined} />
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
           <div className="mb-1.5 text-sm font-medium">Max per sector in top 10</div>

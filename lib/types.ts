@@ -3,7 +3,7 @@
 export type Goal = "long" | "balanced" | "short";
 export type Risk = "low" | "medium" | "high";
 export type TechAI = "off" | "include" | "focus";
-export type Frequency = "monthly" | "quarterly";
+export type Frequency = "once" | "monthly" | "quarterly";
 
 export interface Holding {
   code: string;
