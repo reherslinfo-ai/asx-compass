@@ -78,7 +78,7 @@ export async function runStep(sb: SupabaseClient, runId: string, step: string) {
   if (state.status === "running" && state.started_at && Date.now() - new Date(state.started_at).getTime() < STALE_MS) {
     return { skipped: true, running: true };
   }
-  await setStep(sb, runId, step, { status: "running", started_at: new Date().toISOString(), error: undefined });
+  await setStep(sb, runId, step, { status: "running", started_at: new Date().toISOString(), error: "" });
   try {
     if (step === "pulse") await doPulse(sb, run);
     else if (step === "screen") await doScreen(sb, run);
