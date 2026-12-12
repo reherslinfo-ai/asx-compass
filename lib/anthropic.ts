@@ -5,10 +5,12 @@ export const MODELS = {
   judge: process.env.JUDGE_MODEL || "claude-opus-5-5",
   // Raw fact gathering from the web (prices, returns, fees, expert views)
   gather: process.env.GATHER_MODEL || "claude-haiku-5-5",
+  // Questions in the Ask chat (not the research)
+  ask: process.env.ASK_MODEL || "claude-sonnet-5-5",
 };
 
 let client: Anthropic | null = null;
-function getClient() {
+export function getClient() {
   if (!client) {
     client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 4 });
   }

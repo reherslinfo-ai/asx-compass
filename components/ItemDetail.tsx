@@ -77,7 +77,7 @@ export default function ItemDetail({ d, scored, goalShort = false }: { d: ItemDa
       <div className="flex flex-wrap gap-1.5">
         <Badge>{f.kind === "etf" ? "ETF" : "Share"}</Badge>
         {f.sector && <Badge>{f.sector}</Badge>}
-        {f.core && <Badge tone="accent">Core</Badge>}
+        {f.core && <Badge tone="accent">Broad fund (core)</Badge>}
         {f.is_tech_ai && <Badge tone="accent">Tech/AI</Badge>}
         {f.in_pocket && <Badge tone="good">In CommSec Pocket</Badge>}
         {a?.speculative && <Badge tone="warn">Speculative</Badge>}

@@ -177,7 +177,7 @@ Return JSON:
   "one_off_picks": [only if investment_type is a one-off lump sum, else empty array. One entry per line of illustrative_plan, same order: {"code": "...", "headline": "one plain sentence: what the data points to for this fund or share", "reasons": ["2 to 4 short reasons, each with a figure or sourced view from the data"], "risks": ["1 to 2 short risks"], "url": "source link from the data"}],
   "plan_explanation": "explain the illustrative split in the plan (why these options, how costs and the $500 first-buy minimum shaped it) in 3 to 5 sentences",
   "holdings_check": [{"code": "...", "status": "On track|Watch|Concern", "detail": "1 to 2 sentences with data", "url": "..."}],
-  "mix_comment": "1 to 2 sentences on their core/satellite and sector mix before and after",
+  "mix_comment": "1 to 2 sentences on their mix of broad funds (core) versus single shares and focused funds (satellites), and sector mix, before and after. Say "broad funds" rather than just "core"",
   "considerations": ["3 to 5 short points to weigh before deciding, including the main risks"],
   "short_term_warning": "only if goal is short-term: 1 to 2 sentences on why short-term moves are less predictable and costlier; else empty"
 }`;

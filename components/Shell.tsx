@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useAuth } from "@/lib/useAuth";
 import { Spinner } from "./ui";
+import AskChat from "./AskChat";
 import { RunsProvider, stepLabel, useRuns } from "@/lib/RunsProvider";
 
 const NAV = [
@@ -74,6 +75,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <RunBanner path={path} />
+      <AskChat />
       <main className="mx-auto max-w-5xl px-4 pt-4">{children}</main>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-panel/95 backdrop-blur md:hidden">
         <div className="grid grid-cols-5">

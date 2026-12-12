@@ -58,12 +58,12 @@ export function SettingsFields({ value, onChange }: { value: UserSettings; onCha
         </label>
         <label className="block">
           <div className="mb-1.5 text-sm font-medium">
-            <Term k="core">Core target</Term>
+            <Term k="core">Target in broad funds (core)</Term>
           </div>
           <select className={sel} value={value.coreTargetPct} onChange={(e) => set("coreTargetPct", Number(e.target.value))}>
             {[50, 60, 70, 80, 90].map((n) => (
               <option key={n} value={n}>
-                {n}% core
+                {n}% in broad funds
               </option>
             ))}
           </select>

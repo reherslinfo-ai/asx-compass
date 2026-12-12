@@ -191,7 +191,7 @@ export default function GuidancePage() {
                         </div>
                         <div className="mt-0.5 flex gap-1.5">
                           <Badge tone={l.type === "new" ? "accent" : "neutral"}>{l.type === "new" ? "New holding" : "Top-up"}</Badge>
-                          {l.core && <Badge>Core</Badge>}
+                          {l.core && <Badge>Broad fund (core)</Badge>}
                         </div>
                       </div>
                       <div className="text-right">
@@ -212,7 +212,7 @@ export default function GuidancePage() {
                 </p>
               ))}
               <p className="mt-3 text-sm">
-                <Term k="core">Core</Term> share of your portfolio: {Math.round(r.plan.corePctNow)}% now → {Math.round(r.plan.corePctAfter)}% after (target {current.inputs.settings.coreTargetPct}%).
+                Share of your money in broad funds (<Term k="core">core</Term>): {Math.round(r.plan.corePctNow)}% now, {Math.round(r.plan.corePctAfter)}% after this split. Your target is {current.inputs.settings.coreTargetPct}%.
               </p>
               {r.us_tech_share_pct > 30 && <p className="mt-2 text-sm text-warn">US tech makes up about {r.us_tech_share_pct}% of what you hold.</p>}
               {ai?.plan_explanation && <p className="mt-3 text-sm">{ai.plan_explanation}</p>}
