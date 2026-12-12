@@ -13,7 +13,7 @@ const RISK_LABEL = { low: "Low risk", medium: "Medium risk", high: "High risk" }
 
 export default function Dashboard() {
   const { sb, user } = useAuth();
-  const { run, items, active, settings, loading, reload } = useResearch(sb, user?.id);
+  const { run, items, settings, loading, reload } = useResearch(sb, user?.id);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<"all" | "etf" | "share">("all");
   const [sort, setSort] = useState<"score" | "y5" | "base" | "fee">("score");
@@ -62,7 +62,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <UpdatePanel sb={sb} active={active} lastCompleted={run?.completed_at ?? null} onDone={reload} />
+      <UpdatePanel lastCompleted={run?.completed_at ?? null} onDone={reload} />
 
       {!run ? (
         <Card className="mt-6">

@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/lib/useAuth";
+import { useRuns } from "@/lib/RunsProvider";
 import { loadSettings, type ItemRow } from "@/lib/useResearch";
 import { DEFAULT_SETTINGS, type Holding, type UserSettings } from "@/lib/types";
 import { rank, type PlanLine } from "@/lib/scoring";
@@ -37,8 +38,10 @@ export default function GuidancePage() {
   const [past, setPast] = useState<GuidanceRow[]>([]);
   const [current, setCurrent] = useState<GuidanceRow | null>(null);
   const [items, setItems] = useState<ItemRow[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { guidance, startGuidance } = useRuns();
+  const busy = guidance.busy;
+  const error = guidance.error;
+  const seenVersion = useRef(0);
   const [loaded, setLoaded] = useState(false);
   const [showForm, setShowForm] = useState(true);
 
@@ -64,26 +67,18 @@ export default function GuidancePage() {
 
   const ranked = useMemo(() => (current && items.length ? rank(items, { ...DEFAULT_SETTINGS, ...current.inputs.settings }, current.inputs.holdings) : null), [current, items]);
 
-  async function run() {
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/guidance", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ amount: Number(amount.replace(/[^0-9.]/g, "")), settings, holdings: holdings.filter((h) => h.code) }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Guidance failed");
-      setCurrent(json);
-      setPast((p) => [json, ...p]);
-      setShowForm(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
+  useEffect(() => {
+    if (guidance.resultVersion === seenVersion.current || !guidance.result) return;
+    seenVersion.current = guidance.resultVersion;
+    const row = guidance.result as GuidanceRow;
+    setCurrent(row);
+    setPast((p) => [row, ...p.filter((x) => x.id !== row.id)]);
+    setShowForm(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [guidance.resultVersion, guidance.result]);
+
+  function run() {
+    startGuidance({ amount: Number(amount.replace(/[^0-9.]/g, "")), settings, holdings: holdings.filter((h) => h.code) });
   }
 
   if (!loaded)

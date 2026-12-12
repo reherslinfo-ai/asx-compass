@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useAuth } from "@/lib/useAuth";
 import { Spinner } from "./ui";
+import { RunsProvider, stepLabel, useRuns } from "@/lib/RunsProvider";
 
 const NAV = [
   { href: "/", label: "Dashboard" },
@@ -12,6 +13,26 @@ const NAV = [
   { href: "/history", label: "History" },
   { href: "/glossary", label: "Glossary" },
 ];
+
+function RunBanner({ path }: { path: string }) {
+  const { update, guidance } = useRuns();
+  const keys = Object.keys(update.steps);
+  const done = keys.filter((k) => update.steps[k].status === "done").length;
+  const cur = keys.find((k) => update.steps[k].status === "running");
+  const items: { text: string; href: string }[] = [];
+  if (update.busy && path !== "/") items.push({ text: `Update running: ${cur ? stepLabel(cur) : "starting"} (${done} of ${keys.length || "?"})`, href: "/" });
+  if (guidance.busy && path !== "/guidance") items.push({ text: "Guidance running", href: "/guidance" });
+  if (!items.length) return null;
+  return (
+    <div className="mx-auto max-w-5xl space-y-1 px-4 pt-3">
+      {items.map((i) => (
+        <Link key={i.href} href={i.href} className="flex items-center gap-2 rounded-xl bg-chip px-3 py-2 text-sm">
+          <Spinner /> {i.text}
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -32,6 +53,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     );
 
   return (
+    <RunsProvider sb={sb}>
     <div className="min-h-screen pb-24 md:pb-10">
       <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
@@ -51,6 +73,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           </button>
         </div>
       </header>
+      <RunBanner path={path} />
       <main className="mx-auto max-w-5xl px-4 pt-4">{children}</main>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-panel/95 backdrop-blur md:hidden">
         <div className="grid grid-cols-5">
@@ -62,5 +85,6 @@ export default function Shell({ children }: { children: ReactNode }) {
         </div>
       </nav>
     </div>
+    </RunsProvider>
   );
 }
