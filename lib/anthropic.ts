@@ -98,11 +98,6 @@ export async function runAgent(opts: AgentOptions): Promise<{ text: string; usag
   return { text: finalText, usage, stopReason };
 }
 
-function addUsage(a: Usage, b: Usage) {
-  (["input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens", "web_search_requests", "web_fetch_requests"] as const).forEach((k) => (a[k] += b[k]));
-  a.ms += b.ms;
-}
-
 // Runs an agent and parses its JSON. If the reply can't be parsed, asks a cheap model to repair it once.
 export async function runJson<T>(opts: AgentOptions): Promise<{ data: T; usage: Usage; repairUsage?: Usage }> {
   const r = await runAgent(opts);
