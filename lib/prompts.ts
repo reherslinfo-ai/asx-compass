@@ -42,13 +42,13 @@ export function screenPrompt(today: string, extra: { holdings: string[]; watchli
 Scope: ASX 300 companies and ASX-listed ETFs of every kind, across ALL sectors. Do not start from tech or AI.
 Use free screener and ranking sources: ETF performance tables (Market Index ETF tables, issuer sites), ASX 300 top long-term performers, broker and analyst "top picks" lists, Morningstar free picks, Motley Fool Australia, Livewire. Exclude average daily trading value under $1m and ETFs under $100m in funds.
 
-Pick:
-- About 22 "candidate" entries:
-  - 5 to 6 broad-market core ETFs (Australian shares, global shares, US shares; mix of providers and fees)
-  - 3 to 4 sector or thematic ETFs (at least one tech/AI ETF, plus others such as healthcare, resources, infrastructure)
-  - 9 to 10 ASX shares spread across at least 6 sectors (tier "asx50" or "asx300")
-  - 3 smaller companies (market cap $100m to $2bn, tier "small") with strong data, for high-risk settings only
-- About 5 "caution" entries: popular or heavily discussed ASX names (including hyped AI names) where expert views are mostly cautious or negative, valuation looks stretched, or results are weak.
+Pick the strongest 15 after sweeping the whole market:
+- 12 "candidate" entries:
+  - 4 broad-market core ETFs (Australian shares, global shares, US shares; mix of providers and fees)
+  - 2 sector or thematic ETFs (at least one tech/AI ETF only if its data is strong; otherwise another theme)
+  - 5 ASX shares spread across at least 4 sectors (tier "asx50" or "asx300")
+  - 1 smaller company (market cap $100m to $2bn, tier "small") with strong data, for high-risk settings only
+- 3 "caution" entries: popular or heavily discussed ASX names (including hyped AI names) where expert views are mostly cautious or negative, or results are weak.
 
 The user already holds: ${extra.holdings.join(", ") || "nothing listed"}. Watchlist: ${extra.watchlist.join(", ") || "none"}. These are researched separately, so do not repeat them in your list unless they also deserve a candidate slot.
 ${extra.history.length ? `Previous top 10 (for comparison, do not need to include): ${extra.history.join(", ")}.` : ""}
@@ -74,12 +74,12 @@ Return JSON: {"code": "${code}", "name": "...", "kind": "etf|share", "price": {"
   }
   return `Today is ${today}. Collect FACTS for ASX:${code}${item.name ? ` (${item.name})` : ""}. Accuracy matters more than completeness: these numbers drive rankings. Use null for anything you cannot read directly from a page.
 
-How to collect (budget: 4 page fetches, 4 searches):
+How to collect (budget: 3 page fetches, 3 searches):
 1. Price, 52-week high/low, market cap, P/E, dividend yield: fetch ${gf}. If that fails, fetch https://stockanalysis.com/quote/asx/${code}/ instead. Record the date shown on the page.
 2. Second price check: if the first page showed a price, check it against a search result or a second page you fetch anyway, and put that price in price.second_value. Note: Market Index (${mi}) loads prices with JavaScript, so do not use it for prices; it is still useful for dividend history, franking and director transactions.
 3. If it is an ETF: search once for the issuer's factsheet PDF (e.g. "${code} factsheet pdf Vanguard" / BetaShares / iShares / VanEck / Global X / SPDR), fetch the PDF, and read MER, fund size, top holdings, hedged/unhedged, and annualised performance (1, 3, 5, 10 year or since inception) with its as-at date. Factsheets are the most reliable source for ETF returns.
 4. If it is a share: get long-term annualised total returns (3, 5, 10 year) and the analyst consensus target and analyst count (e.g. MarketScreener, Market Index). Use one search, then fetch the best page. Check recent director transactions (Appendix 3Y) on ${mi}.
-5. Expert views: spend at least 2 searches on recent (last 6 months) broker, analyst or fund manager views from different sources (Morningstar, Motley Fool Australia, Livewire, Market Index, Rask, press coverage of broker notes). Aim for 3 or more ledger entries. Search results are enough; you do not need to fetch each article.
+5. Expert views: use at least 1 search (2 for shares) for recent (last 6 months) broker, analyst or fund manager views from different sources (Morningstar, Motley Fool Australia, Livewire, Market Index, Rask, press coverage of broker notes). Aim for 3 or more ledger entries. Search results are enough; do not fetch the articles.
 
 Classify:
 - tier: "asx50", "asx300", "small" (outside ASX 300) or "etf".

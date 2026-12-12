@@ -145,7 +145,7 @@ export default function UpdatePanel({
             <div className="h-2 rounded-full bg-accent transition-all" style={{ width: `${Math.max(4, progress)}%` }} />
           </div>
           <div className="mt-2 text-sm text-muted">
-            {current ? label(current) : "Starting"} · {done} of {keys.length} steps · usually 8 to 15 minutes. You can leave this page open and come back.
+            {current ? label(current) : "Starting"} · {done} of {keys.length} steps · usually 6 to 10 minutes. You can leave this page open and come back.
           </div>
         </div>
       )}

@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS, type Assessment, type Facts, type Holding, type ItemD
 
 const GATHER_BATCH = 3;
 const PRICE_BATCH = 6;
-const SCORE_BATCH = 7;
+const SCORE_BATCH = 6;
 export const STALE_MS = 6 * 60 * 1000; // a running step older than this is treated as failed
 
 function today() {
@@ -100,7 +100,7 @@ export async function runStep(sb: SupabaseClient, runId: string, step: string) {
 type Run = any;
 
 async function doPulse(sb: SupabaseClient, run: Run) {
-  const { data: pulse, usage, repairUsage } = await runJson<Pulse>({ model: MODELS.judge, system: BASE_SYSTEM, prompt: pulsePrompt(today()), webSearch: 7, maxTokens: 16000 });
+  const { data: pulse, usage, repairUsage } = await runJson<Pulse>({ model: MODELS.judge, system: BASE_SYSTEM, prompt: pulsePrompt(today()), webSearch: 5, maxTokens: 16000 });
   await sb.from("research_runs").update({ pulse }).eq("id", run.id);
   await saveUsage(sb, run.id, "pulse", usage, repairUsage);
 }
@@ -114,7 +114,7 @@ async function doScreen(sb: SupabaseClient, run: Run) {
     model: MODELS.judge,
     system: BASE_SYSTEM,
     prompt: screenPrompt(today(), { holdings: holdings.map((h) => h.code), watchlist, history }),
-    webSearch: 8,
+    webSearch: 6,
     maxTokens: 16000,
   });
   const byCode = new Map<string, ScreenCandidate>();
@@ -186,8 +186,8 @@ async function doGather(sb: SupabaseClient, run: Run, step: string, codes: strin
           model: MODELS.gather,
           system: BASE_SYSTEM,
           prompt: gatherPrompt(today(), { code: row.code, role: row.role, name: row.name || undefined }),
-          webSearch: priceOnly ? 1 : 4,
-          webFetch: priceOnly ? 1 : 4,
+          webSearch: priceOnly ? 1 : 3,
+          webFetch: priceOnly ? 1 : 3,
           maxTokens: priceOnly ? 2000 : 10000,
         });
         for (const u of [usage, repairUsage]) {

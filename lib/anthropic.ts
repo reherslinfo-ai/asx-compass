@@ -53,7 +53,7 @@ export async function runAgent(opts: AgentOptions): Promise<{ text: string; usag
       type: "web_fetch_20260209",
       name: "web_fetch",
       max_uses: opts.webFetch,
-      max_content_tokens: 8000,
+      max_content_tokens: 6000,
       ...(opts.blockedDomains ? { blocked_domains: opts.blockedDomains } : {}),
     } as unknown as Anthropic.Messages.ToolUnion);
   }

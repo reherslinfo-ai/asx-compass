@@ -68,7 +68,7 @@ export default function Dashboard() {
         <Card className="mt-6">
           <p className="font-medium">No research yet.</p>
           <p className="mt-1 text-sm text-muted">
-            Tap Update to sweep the ASX, read expert views and score the options. It takes about 10 to 15 minutes. Add what you already hold on the <Link className="text-accent underline" href="/holdings">Holdings</Link> page first so the results take it into account.
+            Tap Update to sweep the ASX, read expert views and score the options. It takes about 6 to 10 minutes. Add what you already hold on the <Link className="text-accent underline" href="/holdings">Holdings</Link> page first so the results take it into account.
           </p>
         </Card>
       ) : (
