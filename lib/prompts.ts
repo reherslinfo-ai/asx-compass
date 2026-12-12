@@ -66,19 +66,20 @@ Return JSON:
 export function gatherPrompt(today: string, item: { code: string; role: string; name?: string }) {
   const code = item.code.toUpperCase();
   const mi = `https://www.marketindex.com.au/asx/${code.toLowerCase()}`;
+  const gf = `https://www.google.com/finance/quote/${code}:ASX`;
   if (item.role === "history") {
     return `Today is ${today}. Get the latest closing share price for ASX:${code}.
-Fetch ${mi} first. Only search if that page fails.
+Fetch ${gf} first. If it fails, fetch https://stockanalysis.com/quote/asx/${code}/.
 Return JSON: {"code": "${code}", "name": "...", "kind": "etf|share", "price": {"value": 0, "as_of": "YYYY-MM-DD", "source_url": "..."}, "gaps": []}`;
   }
   return `Today is ${today}. Collect FACTS for ASX:${code}${item.name ? ` (${item.name})` : ""}. Accuracy matters more than completeness: these numbers drive rankings. Use null for anything you cannot read directly from a page.
 
-How to collect (keep it efficient):
-1. Fetch ${mi}. Read: price and date, 52-week high/low, market cap, P/E, dividend yield, franking, sector, recent director transactions (Appendix 3Y), and any return figures shown.
-2. If it is an ETF: find the issuer's own fund page (Vanguard, BetaShares, iShares, VanEck, Global X, SPDR etc.) with one search, fetch it, and read MER, fund size, top holdings, hedged/unhedged, DRP, and annualised performance (1, 3, 5, 10 year or since inception).
-3. If it is a share: get long-term annualised total returns (3, 5, 10 year) and the analyst consensus target and analyst count (e.g. MarketScreener, Market Index). Use one search, then fetch the best page.
-4. Expert views: one or two searches for recent (last 6 months) broker or analyst views from different sources (Morningstar, Motley Fool Australia, Livewire, Market Index, press coverage of broker notes).
-5. Price check: compare the price from step 1 with a second page you already have open (or one quick search). Put the second figure in price.second_value.
+How to collect (budget: 4 page fetches, 4 searches):
+1. Price, 52-week high/low, market cap, P/E, dividend yield: fetch ${gf}. If that fails, fetch https://stockanalysis.com/quote/asx/${code}/ instead. Record the date shown on the page.
+2. Second price check: if the first page showed a price, check it against a search result or a second page you fetch anyway, and put that price in price.second_value. Note: Market Index (${mi}) loads prices with JavaScript, so do not use it for prices; it is still useful for dividend history, franking and director transactions.
+3. If it is an ETF: search once for the issuer's factsheet PDF (e.g. "${code} factsheet pdf Vanguard" / BetaShares / iShares / VanEck / Global X / SPDR), fetch the PDF, and read MER, fund size, top holdings, hedged/unhedged, and annualised performance (1, 3, 5, 10 year or since inception) with its as-at date. Factsheets are the most reliable source for ETF returns.
+4. If it is a share: get long-term annualised total returns (3, 5, 10 year) and the analyst consensus target and analyst count (e.g. MarketScreener, Market Index). Use one search, then fetch the best page. Check recent director transactions (Appendix 3Y) on ${mi}.
+5. Expert views: spend at least 2 searches on recent (last 6 months) broker, analyst or fund manager views from different sources (Morningstar, Motley Fool Australia, Livewire, Market Index, Rask, press coverage of broker notes). Aim for 3 or more ledger entries. Search results are enough; you do not need to fetch each article.
 
 Classify:
 - tier: "asx50", "asx300", "small" (outside ASX 300) or "etf".

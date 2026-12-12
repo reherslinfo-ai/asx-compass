@@ -53,7 +53,7 @@ export async function runAgent(opts: AgentOptions): Promise<{ text: string; usag
       type: "web_fetch_20260209",
       name: "web_fetch",
       max_uses: opts.webFetch,
-      max_content_tokens: 12000,
+      max_content_tokens: 8000,
       ...(opts.blockedDomains ? { blocked_domains: opts.blockedDomains } : {}),
     } as unknown as Anthropic.Messages.ToolUnion);
   }
@@ -142,7 +142,7 @@ export function extractJson<T>(text: string): T {
 const PRICES: Record<string, { in: number; out: number }> = {
   "claude-opus-5-5": { in: 4, out: 20 },
   "claude-sonnet-5-5": { in: 2, out: 10 },
-  "claude-haiku-5-5": { in: 0.3, out: 1.5 }, // blended: $0.10/$0.50 under 100k-token prompts, $0.50/$2.50 above
+  "claude-haiku-5-5": { in: 0.5, out: 2.5 }, // prompts over 100k tokens are billed at this rate; shorter ones cost less
 };
 export function estimateCost(u: Usage): number {
   const p = PRICES[u.model] ?? { in: 4, out: 20 };
